@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'buy_button.dart';
-import 'config.dart';
 import 'ticket_service.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await AppConfig.load();
+void main() {
   runApp(const MyApp());
 }
 
