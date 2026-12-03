@@ -1,16 +1,14 @@
-# reaa_explorer
+# DevFest Buea 2026: Reverse Engineer Almost Anything
 
-A new Flutter project.
+A deliberately flawed Flutter ticket app for a talk. All secrets are fake.
+Only analyse apps you own or have permission to test.
 
-## Getting Started
+| Branch | Step | Notes |
+|---|---|---|
+| `main` | Flutter starter baseline | this file |
+| `stage-1-dotenv-asset` | Secrets in a bundled `.env` | `docs/stage-1.md` |
+| `stage-2-dart-define` | dart-define and obfuscation | `docs/stage-2.md` |
+| `stage-3-backend` | Secrets moved to a server | `docs/stage-3.md` |
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Switch with `git checkout <branch>`. Compare steps with
+`git diff stage-1-dotenv-asset stage-2-dart-define`.
