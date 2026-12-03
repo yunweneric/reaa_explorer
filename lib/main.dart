@@ -37,9 +37,8 @@ class _TicketPageState extends State<TicketPage> {
     setState(() => _busy = true);
     String status;
     try {
-      status = await _service.unlockVip(_code.text)
-          ? 'VIP unlocked: speaker lounge access'
-          : 'Invalid code';
+      final pass = await _service.unlockVip(_code.text);
+      status = pass == null ? 'Invalid code' : 'VIP unlocked: $pass';
     } catch (_) {
       status = 'Could not reach the server';
     }
