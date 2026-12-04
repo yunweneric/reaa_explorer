@@ -2,14 +2,14 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Starter (debug)",
+      "name": "App shell (debug)",
       "request": "launch",
       "type": "dart",
       "program": "lib/main.dart",
       "flutterMode": "debug"
     },
     {
-      "name": "Starter (release, device only)",
+      "name": "App shell (release, device only)",
       "request": "launch",
       "type": "dart",
       "program": "lib/main.dart",

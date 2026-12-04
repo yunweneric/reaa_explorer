@@ -3,12 +3,12 @@
 > A deliberately flawed Flutter ticket app for a talk. All secrets are fake.
 > Only analyse apps you own or have permission to test.
 
-This branch is the untouched Flutter starter. Check out a stage branch to run the lab.
+This branch is the app's screen with nothing wired up. Check out a stage branch to run the lab.
 
 ## Branches
 | Branch | Step | Walkthrough |
 |---|---|---|
-| [`main`](https://github.com/yunweneric/reaa_explorer/tree/main) | Flutter starter and REA tool map | `README.md` |
+| [`main`](https://github.com/yunweneric/reaa_explorer/tree/main) | App screen and REA tool map | `README.md` |
 | [`stage-1-dotenv-asset`](https://github.com/yunweneric/reaa_explorer/tree/stage-1-dotenv-asset) | Secrets in a bundled `.env` | `README.md`, `docs/stage-1.md` |
 | [`stage-2-dart-define`](https://github.com/yunweneric/reaa_explorer/tree/stage-2-dart-define) | dart-define and obfuscation | `README.md`, `docs/stage-2.md` |
 | [`stage-3-backend`](https://github.com/yunweneric/reaa_explorer/tree/stage-3-backend) | Secrets moved to a server | `README.md`, `docs/stage-3.md` |
@@ -38,7 +38,7 @@ A clean tool result is not proof that an app is safe.
 ## Run it
 
 **VS Code:** pick a simulator or device in the status bar, open **Run and Debug**, choose
-**Starter (debug)** and press F5. Configurations are in [`.vscode/launch.json`](.vscode/launch.json).
+**App shell (debug)** and press F5. Configurations are in [`.vscode/launch.json`](.vscode/launch.json).
 
 **Terminal:**
 
@@ -56,13 +56,14 @@ operate the running app. The app already includes `marionette_flutter`, initiali
 Take the VM service address that `flutter run` prints and turn `http://…/` into `ws://…/ws`:
 
     marionette --uri ws://127.0.0.1:PORT/TOKEN=/ws get-interactive-elements
-    marionette --uri <ws-uri> tap --type FloatingActionButton
+    marionette --uri <ws-uri> tap --type FilledButton
 
 Flow checked on an iPhone 11 simulator on 4 December 2026:
 
 | Step | Result |
 |---|---|
-| Tap the `+` button | Counter goes from 0 to 1 |
+| Tap **Unlock VIP** | `VIP check is added in stage 1` |
+| Tap **Buy ticket** | `Checkout is added in stage 1` |
 
 ## Setup
 - Flutter 3.38.10 (Dart 3.10.9), the version used to produce the results below.
