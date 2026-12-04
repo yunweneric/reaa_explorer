@@ -56,11 +56,31 @@ Flow checked on an iPhone 11 simulator on 4 December 2026:
 | 5 | `open_binary`, then `inspect_artifact` | What files are inside? | Lists `assets/flutter_assets/assets/app.env` |
 | 6 | `extract_artifact` | Can we pull that file out? | Yes. Select its `occurrence_id` and give an empty `output_root`. The file is plain text, key included |
 | 7 | `audit_release_exposure` | Would an automated audit catch it? | **No.** No exposure reported; text and credential checks were `unknown` |
-| 8 | `close_binary` | Done | Releases the opened APK |
+| 8 | `extract_artifact` | Get the compiled Dart code | Extract `lib/arm64-v8a/libapp.so` |
+| 9 | `open_binary` on `libapp.so` | Load the native library | ELF, arm64, analysed with Ghidra |
+| 10 | `search_bytes` | Are the VIP code and admin path in it? | **Yes.** One match for each prefix |
+| 11 | `read_bytes` | What is the full value? | `DEVFEST-VIP-2026`, `/internal/admin/tickets` |
+| 12 | `close_binary` | Done | Releases the opened target |
+
+## Find the VIP code and admin path
+`search_bytes` looks for raw bytes, so give it the text as hex. It needs Ghidra.
+
+| Looking for | `search_bytes` pattern | `read_bytes` length |
+|---|---|---|
+| `DEVFEST-` | `44 45 56 46 45 53 54 2d` | 16 |
+| `/internal/` | `2f 69 6e 74 65 72 6e 61 6c 2f` | 23 |
+
+Pass each match address to `read_bytes`. Addresses can change between builds, so search again after a rebuild.
+
+Two other tools returned nothing for these values:
+- `inspect_dart_aot` collects URIs and identifier-like names only.
+- `search_strings` only sees data that Ghidra defined as a string.
+
+An empty result does not mean the value is absent.
+
+You need to know part of the value to search for it.
 
 ## Check by hand
-`inspect_dart_aot` did not return the VIP code or admin path, so use:
-
     unzip -p build/app/outputs/flutter-apk/app-release.apk assets/flutter_assets/assets/app.env
     unzip -p build/app/outputs/flutter-apk/app-release.apk lib/arm64-v8a/libapp.so | strings | grep -E 'DEVFEST|/internal/'
 
@@ -68,8 +88,8 @@ Flow checked on an iPhone 11 simulator on 4 December 2026:
 | Flaw | Where | How we see it |
 |---|---|---|
 | Secret in a shipped asset | `assets/app.env` | `inspect_artifact`, `extract_artifact` |
-| Hardcoded VIP code, checked in the app | `lib/ticket_service.dart` | `strings` |
-| Internal admin path in the client | `lib/ticket_service.dart` | `strings` |
+| Hardcoded VIP code, checked in the app | `lib/ticket_service.dart` | `search_bytes`, `read_bytes` |
+| Internal admin path in the client | `lib/ticket_service.dart` | `search_bytes`, `read_bytes` |
 | Unneeded `READ_CONTACTS` permission | `AndroidManifest.xml` | `inspect_android_package` |
 | Plain HTTP allowed | `AndroidManifest.xml` | `inspect_android_package` (manifest) |
 | Release signed with the debug key | `android/app/build.gradle.kts` | `inspect_apk_signature`, plus the build file |
@@ -88,7 +108,8 @@ Flow checked on an iPhone 11 simulator on 4 December 2026:
 - Flutter 3.38.10 (Dart 3.10.9), the version used to produce the results below.
 - [REA](https://github.com/morluto/rea), connected to your AI assistant as an MCP server.
 - JADX for REA's `inspect_android_package`.
-- `unzip` and `strings` for the checks REA does not cover.
+- Ghidra for REA's `search_bytes` and `read_bytes`.
+- `unzip` and `strings` to repeat the checks by hand.
 
 REA tools are called by your assistant. Ask in plain language, for example:
 "Run `identify_flutter_build` on `/full/path/to/app-release.apk`."
