@@ -46,3 +46,6 @@ app.*.map.json
 
 # Local build-time config
 env.json
+
+# Marionette session reports
+.marionette/

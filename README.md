@@ -35,6 +35,35 @@ This branch is the untouched Flutter starter. Check out a stage branch to run th
 
 A clean tool result is not proof that an app is safe.
 
+## Run it
+
+**VS Code:** pick a simulator or device in the status bar, open **Run and Debug**, choose
+**Starter (debug)** and press F5. Configurations are in [`.vscode/launch.json`](.vscode/launch.json).
+
+**Terminal:**
+
+    flutter run
+
+The release configurations need a physical device; the iOS simulator runs debug builds only.
+
+## Drive it with Marionette
+[Marionette](https://github.com/leancodepl/marionette_mcp) lets an agent or a shell command see and
+operate the running app. The app already includes `marionette_flutter`, initialised in debug builds only.
+
+    dart pub global activate marionette_cli   # or marionette_mcp for an MCP client
+    export PATH="$PATH:$HOME/.pub-cache/bin"
+
+Take the VM service address that `flutter run` prints and turn `http://…/` into `ws://…/ws`:
+
+    marionette --uri ws://127.0.0.1:PORT/TOKEN=/ws get-interactive-elements
+    marionette --uri <ws-uri> tap --type FloatingActionButton
+
+Flow checked on an iPhone 11 simulator on 4 December 2026:
+
+| Step | Result |
+|---|---|
+| Tap the `+` button | Counter goes from 0 to 1 |
+
 ## Setup
 - Flutter 3.38.10 (Dart 3.10.9), the version used to produce the results below.
 - [REA](https://github.com/morluto/rea), connected to your AI assistant as an MCP server.
