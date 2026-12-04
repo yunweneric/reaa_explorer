@@ -1,0 +1,49 @@
+{
+  "version": "0.2.0",
+  "compounds": [
+    {
+      "name": "Stage 3: server and app",
+      "configurations": [
+        "Stage 3 server",
+        "Stage 3 app (debug)"
+      ],
+      "stopAll": true
+    }
+  ],
+  "configurations": [
+    {
+      "name": "Stage 3 server",
+      "request": "launch",
+      "type": "dart",
+      "program": "server/server.dart",
+      "env": {
+        "PAYMENT_API_KEY": "demo_fake_payment_key_7f3a9c",
+        "VIP_CODE": "DEVFEST-VIP-2026"
+      }
+    },
+    {
+      "name": "Stage 3 app (debug)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "debug",
+      "toolArgs": [
+        "--dart-define-from-file=env.json"
+      ],
+      "preLaunchTask": "create env.json"
+    },
+    {
+      "name": "Stage 3 app (release, obfuscated, device only)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "release",
+      "toolArgs": [
+        "--dart-define-from-file=env.json",
+        "--obfuscate",
+        "--split-debug-info=build/symbols"
+      ],
+      "preLaunchTask": "create env.json"
+    }
+  ]
+}

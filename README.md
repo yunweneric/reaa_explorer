@@ -8,19 +8,48 @@
 The payment key and VIP code live in server environment variables, and the server checks the
 VIP code. The app holds only a public API URL. `READ_CONTACTS` is removed and cleartext is disabled.
 
-## Run
-Start the server:
+## Run it
 
+**VS Code:** pick a simulator or device in the status bar, open **Run and Debug**, choose
+**Stage 3: server and app** and press F5. Configurations are in [`.vscode/launch.json`](.vscode/launch.json).
+The `create env.json` task copies `env.example.json` if `env.json` is missing.
+The compound configuration starts the server and the app together.
+
+**Terminal:**
+
+    test -f env.json || cp env.example.json env.json
     PAYMENT_API_KEY=demo_fake_payment_key_7f3a9c VIP_CODE=DEVFEST-VIP-2026 \
-      dart run server/server.dart
+      dart run server/server.dart   # separate terminal
+    flutter run --dart-define-from-file=env.json
 
-In another terminal, with a device or emulator connected:
+The release configurations need a physical device; the iOS simulator runs debug builds only.
+The iOS simulator reaches `127.0.0.1:8080` directly. For an Android device or emulator, first run
+`adb reverse tcp:8080 tcp:8080`.
 
-    adb reverse tcp:8080 tcp:8080
-    cp env.example.json env.json
-    flutter run --release --dart-define-from-file=env.json
+## Drive it with Marionette
+[Marionette](https://github.com/leancodepl/marionette_mcp) lets an agent or a shell command see and
+operate the running app. The app already includes `marionette_flutter`, initialised in debug builds only.
 
-## Build for analysis
+    dart pub global activate marionette_cli   # or marionette_mcp for an MCP client
+    export PATH="$PATH:$HOME/.pub-cache/bin"
+
+Take the VM service address that `flutter run` prints and turn `http://…/` into `ws://…/ws`:
+
+    marionette --uri ws://127.0.0.1:PORT/TOKEN=/ws get-interactive-elements
+    marionette --uri <ws-uri> tap --type TextField
+    marionette --uri <ws-uri> enter-text --focused --input DEVFEST-VIP-2026
+    marionette --uri <ws-uri> tap --type FilledButton
+
+Flow checked on an iPhone 11 simulator on 4 December 2026:
+
+| Step | Result |
+|---|---|
+| Enter `WRONG`, tap **Unlock VIP** | `Invalid code` |
+| Enter `DEVFEST-VIP-2026`, tap **Unlock VIP** | `VIP unlocked: speaker lounge access` |
+| Tap **Buy ticket** | `Ticket bought` |
+| Stop the server, repeat both | `Could not reach the server`, `Purchase failed` |
+
+## Build the APK for analysis
     cp env.example.json env.json
     flutter build apk --release --dart-define-from-file=env.json \
       --obfuscate --split-debug-info=build/symbols

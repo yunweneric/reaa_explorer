@@ -1,0 +1,14 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "create env.json",
+      "type": "shell",
+      "command": "test -f env.json || cp env.example.json env.json",
+      "windows": {
+        "command": "if (!(Test-Path env.json)) { Copy-Item env.example.json env.json }"
+      },
+      "problemMatcher": []
+    }
+  ]
+}
