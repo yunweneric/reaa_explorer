@@ -1,16 +1,61 @@
-# reaa_explorer
+# DevFest Buea 2026: Reverse Engineer Almost Anything
 
-A new Flutter project.
+## Stage 1: secrets in a bundled `.env` file
 
-## Getting Started
+> A deliberately flawed Flutter ticket app for a talk. All secrets are fake.
+> Only analyse apps you own or have permission to test.
 
-This project is a starting point for a Flutter application.
+The app loads its API URL and payment key from `assets/app.env`, which ships inside the APK.
+It also checks the VIP code on the device.
 
-A few resources to get you started if this is your first Flutter project:
+## Build
+    flutter build apk --release
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+APK: `build/app/outputs/flutter-apk/app-release.apk`
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Explore with REA
+| # | REA tool | Question it answers | Result on this branch |
+|---|---|---|---|
+| 1 | `identify_flutter_build` | Is it Flutter? Which Dart? Which CPU types? | Flutter, Dart 3.10.9; arm64-v8a, armeabi-v7a, x86_64 |
+| 2 | `inspect_android_package` | Package, SDKs, permissions, components | `com.example.reaa_explorer`, minSdk 24, targetSdk 36; `INTERNET`, `READ_CONTACTS`; 574 classes, 67 resources |
+| 3 | `inspect_apk_signature` | How is it signed? | v2 scheme, one signer (the debug key). The tool reads the signer; it does not verify the signature |
+| 4 | `inspect_dart_aot` | What names survive in the Dart code? (`abi: arm64-v8a`) | With `pool_policy.contains: "reaa_explorer"`: our four source file paths. With `"Ticket"`: `TicketPage`, `TicketService`, `buyTicket` |
+| 5 | `open_binary`, then `inspect_artifact` | What files are inside? | Lists `assets/flutter_assets/assets/app.env` |
+| 6 | `extract_artifact` | Can we pull that file out? | Yes. Select its `occurrence_id` and give an empty `output_root`. The file is plain text, key included |
+| 7 | `audit_release_exposure` | Would an automated audit catch it? | **No.** No exposure reported; text and credential checks were `unknown` |
+| 8 | `close_binary` | Done | Releases the opened APK |
+
+## Check by hand
+`inspect_dart_aot` did not return the VIP code or admin path, so use:
+
+    unzip -p build/app/outputs/flutter-apk/app-release.apk assets/flutter_assets/assets/app.env
+    unzip -p build/app/outputs/flutter-apk/app-release.apk lib/arm64-v8a/libapp.so | strings | grep -E 'DEVFEST|/internal/'
+
+## Planted flaws
+| Flaw | Where | How we see it |
+|---|---|---|
+| Secret in a shipped asset | `assets/app.env` | `inspect_artifact`, `extract_artifact` |
+| Hardcoded VIP code, checked in the app | `lib/ticket_service.dart` | `strings` |
+| Internal admin path in the client | `lib/ticket_service.dart` | `strings` |
+| Unneeded `READ_CONTACTS` permission | `AndroidManifest.xml` | `inspect_android_package` |
+| Plain HTTP allowed | `AndroidManifest.xml` | `inspect_android_package` (manifest) |
+| Release signed with the debug key | `android/app/build.gradle.kts` | `inspect_apk_signature`, plus the build file |
+
+**Next:** `git checkout stage-2-dart-define`
+
+## Branches
+| Branch | Step | Walkthrough |
+|---|---|---|
+| [`main`](https://github.com/yunweneric/reaa_explorer/tree/main) | Flutter starter and REA tool map | `README.md` |
+| [`stage-1-dotenv-asset`](https://github.com/yunweneric/reaa_explorer/tree/stage-1-dotenv-asset) | Secrets in a bundled `.env` | `README.md`, `docs/stage-1.md` |
+| [`stage-2-dart-define`](https://github.com/yunweneric/reaa_explorer/tree/stage-2-dart-define) | dart-define and obfuscation | `README.md`, `docs/stage-2.md` |
+| [`stage-3-backend`](https://github.com/yunweneric/reaa_explorer/tree/stage-3-backend) | Secrets moved to a server | `README.md`, `docs/stage-3.md` |
+
+## Setup
+- Flutter 3.38.10 (Dart 3.10.9), the version used to produce the results below.
+- [REA](https://github.com/morluto/rea), connected to your AI assistant as an MCP server.
+- JADX for REA's `inspect_android_package`.
+- `unzip` and `strings` for the checks REA does not cover.
+
+REA tools are called by your assistant. Ask in plain language, for example:
+"Run `identify_flutter_build` on `/full/path/to/app-release.apk`."
