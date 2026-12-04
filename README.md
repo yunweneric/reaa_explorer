@@ -81,7 +81,7 @@ Obfuscation renames symbols; it leaves string values alone.
 ## Branches
 | Branch | Step | Walkthrough |
 |---|---|---|
-| [`main`](https://github.com/yunweneric/reaa_explorer/tree/main) | Flutter starter and REA tool map | `README.md` |
+| [`main`](https://github.com/yunweneric/reaa_explorer/tree/main) | App screen and REA tool map | `README.md` |
 | [`stage-1-dotenv-asset`](https://github.com/yunweneric/reaa_explorer/tree/stage-1-dotenv-asset) | Secrets in a bundled `.env` | `README.md`, `docs/stage-1.md` |
 | [`stage-2-dart-define`](https://github.com/yunweneric/reaa_explorer/tree/stage-2-dart-define) | dart-define and obfuscation | `README.md`, `docs/stage-2.md` |
 | [`stage-3-backend`](https://github.com/yunweneric/reaa_explorer/tree/stage-3-backend) | Secrets moved to a server | `README.md`, `docs/stage-3.md` |
