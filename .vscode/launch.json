@@ -1,0 +1,29 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Stage 2 (debug, dart-define)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "debug",
+      "toolArgs": [
+        "--dart-define-from-file=env.json"
+      ],
+      "preLaunchTask": "create env.json"
+    },
+    {
+      "name": "Stage 2 (release, obfuscated, device only)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "release",
+      "toolArgs": [
+        "--dart-define-from-file=env.json",
+        "--obfuscate",
+        "--split-debug-info=build/symbols"
+      ],
+      "preLaunchTask": "create env.json"
+    }
+  ]
+}

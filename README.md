@@ -13,12 +13,47 @@ The `.env` asset is gone. Values come from `env.json` (ignored by Git) through
 2. `const String.fromEnvironment('NAME')` is replaced by the value. It must be `const`.
 3. The release build compiles that value into `libapp.so`.
 
-## Build
+## Build the APK for analysis
     cp env.example.json env.json
     flutter build apk --release --dart-define-from-file=env.json \
       --obfuscate --split-debug-info=build/symbols
 
 APK: `build/app/outputs/flutter-apk/app-release.apk`
+
+## Run it
+
+**VS Code:** pick a simulator or device in the status bar, open **Run and Debug**, choose
+**Stage 2 (debug, dart-define)** and press F5. Configurations are in [`.vscode/launch.json`](.vscode/launch.json).
+The `create env.json` task copies `env.example.json` if `env.json` is missing.
+
+**Terminal:**
+
+    test -f env.json || cp env.example.json env.json
+    flutter run --dart-define-from-file=env.json
+
+The release configurations need a physical device; the iOS simulator runs debug builds only.
+
+## Drive it with Marionette
+[Marionette](https://github.com/leancodepl/marionette_mcp) lets an agent or a shell command see and
+operate the running app. The app already includes `marionette_flutter`, initialised in debug builds only.
+
+    dart pub global activate marionette_cli   # or marionette_mcp for an MCP client
+    export PATH="$PATH:$HOME/.pub-cache/bin"
+
+Take the VM service address that `flutter run` prints and turn `http://…/` into `ws://…/ws`:
+
+    marionette --uri ws://127.0.0.1:PORT/TOKEN=/ws get-interactive-elements
+    marionette --uri <ws-uri> tap --type TextField
+    marionette --uri <ws-uri> enter-text --focused --input DEVFEST-VIP-2026
+    marionette --uri <ws-uri> tap --type FilledButton
+
+Flow checked on an iPhone 11 simulator on 4 December 2026:
+
+| Step | Result |
+|---|---|
+| Enter `WRONG`, tap **Unlock VIP** | `Invalid code` |
+| Enter `DEVFEST-VIP-2026`, tap **Unlock VIP** | `VIP unlocked: speaker lounge access` |
+| Tap **Buy ticket** | `Purchase failed` (the `.invalid` host does not exist) |
 
 ## Explore with REA
 | # | REA tool | Question it answers | Result on this branch |
