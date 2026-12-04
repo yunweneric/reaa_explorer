@@ -8,10 +8,43 @@
 The app loads its API URL and payment key from `assets/app.env`, which ships inside the APK.
 It also checks the VIP code on the device.
 
-## Build
+## Build the APK for analysis
     flutter build apk --release
 
 APK: `build/app/outputs/flutter-apk/app-release.apk`
+
+## Run it
+
+**VS Code:** pick a simulator or device in the status bar, open **Run and Debug**, choose
+**Stage 1 (debug)** and press F5. Configurations are in [`.vscode/launch.json`](.vscode/launch.json).
+
+**Terminal:**
+
+    flutter run
+
+The release configurations need a physical device; the iOS simulator runs debug builds only.
+
+## Drive it with Marionette
+[Marionette](https://github.com/leancodepl/marionette_mcp) lets an agent or a shell command see and
+operate the running app. The app already includes `marionette_flutter`, initialised in debug builds only.
+
+    dart pub global activate marionette_cli   # or marionette_mcp for an MCP client
+    export PATH="$PATH:$HOME/.pub-cache/bin"
+
+Take the VM service address that `flutter run` prints and turn `http://…/` into `ws://…/ws`:
+
+    marionette --uri ws://127.0.0.1:PORT/TOKEN=/ws get-interactive-elements
+    marionette --uri <ws-uri> tap --type TextField
+    marionette --uri <ws-uri> enter-text --focused --input DEVFEST-VIP-2026
+    marionette --uri <ws-uri> tap --type FilledButton
+
+Flow checked on an iPhone 11 simulator on 4 December 2026:
+
+| Step | Result |
+|---|---|
+| Enter `WRONG`, tap **Unlock VIP** | `Invalid code` |
+| Enter `DEVFEST-VIP-2026`, tap **Unlock VIP** | `VIP unlocked: speaker lounge access` |
+| Tap **Buy ticket** | `Purchase failed` (the `.invalid` host does not exist) |
 
 ## Explore with REA
 | # | REA tool | Question it answers | Result on this branch |
