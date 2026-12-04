@@ -62,9 +62,45 @@ Flow checked on an iPhone 11 simulator on 4 December 2026:
 | 2 | `inspect_android_package` | Package, SDKs, permissions, components | `com.example.reaa_explorer`, minSdk 24, targetSdk 36; `INTERNET`, `READ_CONTACTS` (unchanged); 574 classes, 66 resources |
 | 3 | `inspect_apk_signature` | How is it signed? | v2 scheme, one signer (the debug key). The tool reads the signer; it does not verify the signature |
 | 4 | `inspect_dart_aot` | What did obfuscation remove? (`abi: arm64-v8a`) | No match for `"reaa_explorer"` or `"Ticket"`: the file paths and class names seen in stage 1 are gone |
+| 5 | `open_binary`, `inspect_artifact`, `extract_artifact` | Get the compiled Dart code | Extract `lib/arm64-v8a/libapp.so` |
+| 6 | `open_binary` on `libapp.so` | Load the native library | ELF, arm64, analysed with Ghidra |
+| 7 | `search_bytes`, `read_bytes` | Are the values still there? | **Yes.** Payment key, VIP code and admin URL |
+| 8 | `close_binary` | Done | Releases the opened target |
+
+## Prompts to give your agent
+Replace `stage2.apk` with the full path of your APK, for example
+`build/app/outputs/flutter-apk/app-release.apk`.
+
+### Is `TicketService` gone?
+Build or keep a stage 1 APK too, so there is something to compare with.
+
+    Using REA, run inspect_dart_aot (abi arm64-v8a, pool_policy.contains "Ticket")
+    on stage1.apk and on stage2.apk. List the names found in each and tell me
+    what obfuscation removed.
+
+| APK | Names matching `Ticket` |
+|---|---|
+| Stage 1 | `TicketPage`, `TicketService`, `buyTicket` |
+| Stage 2 | none |
+
+This shows the names are no longer readable. The code behind them still ships.
+
+### Is the key still there?
+
+    Using REA, extract lib/arm64-v8a/libapp.so from stage2.apk and open it.
+    Run search_bytes for the text "demo_fake", "DEVFEST-" and "/internal/"
+    (as hex bytes), then read_bytes around each match and show me the full values.
+
+| Search text | `search_bytes` pattern | Value read |
+|---|---|---|
+| `demo_fake` | `64 65 6d 6f 5f 66 61 6b 65` | `Bearer demo_fake_payment_key_7f3a9c` |
+| `DEVFEST-` | `44 45 56 46 45 53 54 2d` | `DEVFEST-VIP-2026` |
+| `/internal/` | `2f 69 6e 74 65 72 6e 61 6c 2f` | `Admin: http://api.devfest-demo.invalid/internal/admin/tickets` |
+
+The `Bearer ` and `Admin: ` text starts before the match, so read from a few bytes earlier.
 
 ## The secrets are still there
-REA's result above can look like a fix. It is not. Search the strings:
+An empty `inspect_dart_aot` result can look like a fix. It is not. To check by hand:
 
     unzip -p build/app/outputs/flutter-apk/app-release.apk lib/arm64-v8a/libapp.so \
       | strings | grep -E 'demo_fake|DEVFEST|/internal/|devfest-demo'
@@ -90,7 +126,8 @@ Obfuscation renames symbols; it leaves string values alone.
 - Flutter 3.38.10 (Dart 3.10.9), the version used to produce the results below.
 - [REA](https://github.com/morluto/rea), connected to your AI assistant as an MCP server.
 - JADX for REA's `inspect_android_package`.
-- `unzip` and `strings` for the checks REA does not cover.
+- Ghidra for REA's `search_bytes` and `read_bytes`.
+- `unzip` and `strings` to repeat the checks by hand.
 
 REA tools are called by your assistant. Ask in plain language, for example:
 "Run `identify_flutter_build` on `/full/path/to/app-release.apk`."
